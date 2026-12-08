@@ -4,9 +4,9 @@ import {
   Get,
   Param,
   Post,
-  Request,
   UseGuards,
 } from '@nestjs/common';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../../users/guards/jwt-auth.guard';
 import { FavoritesService } from '../services/favorites.service';
 
@@ -18,21 +18,21 @@ export class FavoritesController {
   @Post(':productId')
   async create(
     @Param('productId') productId: string,
-    @Request() req: { user: { userId: string } },
+    @CurrentUser('userId') userId: string,
   ) {
-    return this.favoritesService.create(req.user.userId, productId);
+    return this.favoritesService.create(userId, productId);
   }
 
   @Delete(':productId')
   async remove(
     @Param('productId') productId: string,
-    @Request() req: { user: { userId: string } },
+    @CurrentUser('userId') userId: string,
   ) {
-    return this.favoritesService.remove(req.user.userId, productId);
+    return this.favoritesService.remove(userId, productId);
   }
 
   @Get('me')
-  async findMine(@Request() req: { user: { userId: string } }) {
-    return this.favoritesService.findMine(req.user.userId);
+  async findMine(@CurrentUser('userId') userId: string) {
+    return this.favoritesService.findMine(userId);
   }
 }

@@ -4,9 +4,9 @@ import {
   Get,
   Param,
   Post,
-  Request,
   UseGuards,
 } from '@nestjs/common';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../../users/guards/jwt-auth.guard';
 import { CreateCommentDto } from '../dto/create-comment.dto';
 import { ProductCommentsService } from '../services/product-comments.service';
@@ -22,13 +22,9 @@ export class ProductCommentsController {
   async create(
     @Param('id') id: string,
     @Body() createCommentDto: CreateCommentDto,
-    @Request() req: { user: { userId: string } },
+    @CurrentUser('userId') userId: string,
   ) {
-    return this.productCommentsService.create(
-      id,
-      req.user.userId,
-      createCommentDto,
-    );
+    return this.productCommentsService.create(id, userId, createCommentDto);
   }
 
   @Get(':id/comments')
